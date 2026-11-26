@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trilha Spring Boot - API de Produtos (CRUD em memória)</title>
+  <style>
+    :root {
+      --ink: #1a1f2e;
+      --muted: #5a6578;
+      --line: #d8dde6;
+      --soft: #f4f6f9;
+      --accent: #0d6e6e;
+      --accent-soft: #e6f3f3;
+      --warn: #8a5a00;
+      --warn-bg: #fff6e5;
+      --ok: #1b6b3a;
+      --ok-bg: #e8f6ee;
+      --hint: #2c4a7c;
+      --hint-bg: #eef2fa;
+      --code-bg: #eef1f5;
+      --radius: 8px;
+      --page: 18mm;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { font-size: 15px; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e8ecf1;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet {
+      max-width: 210mm;
+      margin: 24px auto;
+      padding: var(--page);
+      background: #fff;
+      box-shadow: 0 8px 32px rgba(26, 31, 46, 0.12);
+    }
+
+    header.doc-header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: 1.55rem;
+      line-height: 1.22;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: none;
+    }
+
+    .callout {
+      margin: 1rem 0;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .callout.professor {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .callout h2 {
+      margin: 0 0 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .callout p, .callout li {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .callout ul {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+    }
+
+    .callout li { margin: 0.25rem 0; }
+
+    .mapa {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem 0.85rem;
+      margin: 0.85rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .mapa li {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.86rem;
+    }
+
+    .mapa strong {
+      display: block;
+      color: var(--accent);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 0.12rem;
+    }
+
+    section.parte {
+      margin-top: 1.6rem;
+    }
+
+    .parte-label {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .parte-num {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--accent);
+      padding: 0.2rem 0.48rem;
+      border-radius: 4px;
+    }
+
+    .parte-label h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .parte-intro {
+      margin: 0 0 0.75rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    article.ex {
+      margin: 0.75rem 0;
+      padding: 0.85rem 0.95rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    article.ex.desafio {
+      border-color: #c9d4e0;
+      background: linear-gradient(180deg, #fafbfd 0%, #fff 45%);
+    }
+
+    .ex-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .ex-num {
+      flex-shrink: 0;
+      width: 1.65rem;
+      height: 1.65rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    article.ex.desafio .ex-num { background: var(--accent); }
+
+    .ex-head h3 {
+      margin: 0.12rem 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .bloco {
+      margin: 0.45rem 0 0;
+      padding: 0.55rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .bloco h4 {
+      margin: 0 0 0.25rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .coordenadas {
+      background: var(--hint-bg);
+      color: var(--hint);
+    }
+
+    .coordenadas h4 { color: var(--hint); }
+
+    .resultado {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .resultado h4 { color: var(--ok); }
+
+    .bloco p { margin: 0; }
+
+    .bloco ul {
+      margin: 0.2rem 0 0;
+      padding-left: 1.1rem;
+    }
+
+    .bloco li { margin: 0.18rem 0; }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.08em 0.35em;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .roteiro {
+      margin: 0.7rem 0 0;
+      padding: 0.7rem 0.85rem;
+      border: 1px dashed var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent-soft);
+    }
+
+    .roteiro h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+
+    .roteiro ol {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    .roteiro li {
+      font-size: 0.9rem;
+      margin: 0.15rem 0;
+    }
+
+    .url-list {
+      margin: 0.45rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .url-list li {
+      margin: 0.28rem 0;
+      padding: 0.38rem 0.55rem;
+      background: var(--code-bg);
+      border-radius: 5px;
+      font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0.45rem 0 0;
+      padding: 0;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      padding: 0.42rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.92rem;
+    }
+
+    .checklist li:last-child { border-bottom: none; }
+
+    .box {
+      flex-shrink: 0;
+      width: 1rem;
+      height: 1rem;
+      margin-top: 0.2rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+    }
+
+    footer.doc-footer {
+      margin-top: 1.6rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .sheet {
+        margin: 0;
+        max-width: none;
+        box-shadow: none;
+        padding: 12mm 14mm;
+      }
+      article.ex, section.parte, .callout, .roteiro {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="doc-header">
+      <span class="eyebrow">Spring Boot · API de Produtos</span>
+      <h1>Do primeiro endpoint ao CRUD de Produtos</h1>
+      <p class="lead">
+        Nesta sequência você sobe uma API de <strong>produtos</strong> sem banco.
+        Cada produto tem 5 atributos:
+        <code>id</code>, <code>nome</code>, <code>preco</code>, <code>categoria</code> e <code>ativo</code>,
+        guardados em uma <code>List</code> em memória.
+        Depois do CRUD, há desafios (ativar, vender, filtrar por categoria…).
+        Testes no <strong>Postman</strong>. Em cada etapa:
+        <strong>coordenadas</strong> e <strong>resultado esperado</strong>.
+      </p>
+    </header>
+
+    <section class="callout">
+      <h2>Antes de começar</h2>
+      <ul>
+        <li>O projeto é sempre sobre <strong>produtos</strong> - não mude o domínio.</li>
+        <li>Não tem “cola” de código aqui - o caminho é seu. As coordenadas apontam o rumo.</li>
+        <li>Tenha o <strong>Postman</strong> aberto: é nele que você monta a requisição (método, URL, body) e lê o status + resposta.</li>
+        <li>Quando terminar um bloco, mostre no projetor a aba do Postman (status e body) e a classe que você criou.</li>
+      </ul>
+      <ul class="mapa">
+        <li><strong>Passos 1–3</strong> Ambiente e o primeiro “oi” da API</li>
+        <li><strong>Passos 4–6</strong> Dados na URL e resposta HTTP</li>
+        <li><strong>Passos 7–9</strong> Service + modelo Produto</li>
+        <li><strong>Passos 10–14</strong> CRUD de produtos em memória</li>
+        <li><strong>Passos 15–25</strong> Desafios além do CRUD</li>
+        <li><strong>Ferramentas</strong> Spring Boot 3.x · Java 21 · Spring Web · Postman</li>
+      </ul>
+    </section>
+
+    <!-- PARTE 1 -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Bloco 1</span>
+        <h2>Projeto no ar</h2>
+      </div>
+      <p class="parte-intro">Meta: a aplicação sobe e a API responde no Postman.</p>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">1</span>
+          <h3>Nascer o projeto</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Use o Spring Initializr. Escolha Java 21, Maven e Spring Boot 3.x.
+            A única dependência necessária neste momento é a de Web.
+            Depois, abra o projeto na IDE e rode a classe principal.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O console sobe sem erro vermelho e a porta padrão (<code>8080</code>) fica disponível.</p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">2</span>
+          <h3>Primeira resposta no Postman</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Você precisa de um controller REST e de um caminho
+            <code>/hello</code> que, em GET, devolva o texto
+            <code>API no ar</code>. No Postman: método <code>GET</code>,
+            URL <code>http://localhost:8080/hello</code>, Send.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Status 200 e o body com exatamente a frase <code>API no ar</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">3</span>
+          <h3>O Spring precisa “enxergar” você</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Confira onde sua classe Application e o controller estão no pacote.
+            Se o controller estiver “fora da árvore” da Application, o Spring
+            pode não registrá-lo. Ajuste a organização (ou o escopo de scan)
+            até fazer sentido.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>
+            Você consegue explicar, em uma frase, por que o Spring encontrou
+            (ou deixou de encontrar) o controller.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- PARTE 2 -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Bloco 2</span>
+        <h2>Informação na URL</h2>
+      </div>
+      <p class="parte-intro">Meta: ler dados que vêm no caminho ou na query e devolver resposta com status consciente.</p>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">4</span>
+          <h3>Nome no caminho</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Monte um GET em <code>/saudacao/{nome}</code>.
+            A resposta deve cumprimentar a pessoa cujo nome veio na URL.
+            No Postman, experimente <code>.../saudacao/Ana</code>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Algo como <code>Olá, Ana!</code> - o nome da URL aparece na mensagem.</p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">5</span>
+          <h3>Números na query</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Crie um GET em <code>/soma</code> que receba dois valores pela query
+            (pense em <code>a</code> e <code>b</code>). No Postman você pode
+            preencher os Params ou montar a URL completa. A API devolve o resultado.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Com <code>?a=10&amp;b=5</code>, a resposta é <strong>15</strong>.</p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">6</span>
+          <h3>Status + corpo</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Em algum endpoint, passe a devolver <code>ResponseEntity</code>
+            em vez de só o valor “cru”. Explore o caminho do sucesso
+            (<code>ok</code>) e, se quiser, um caso simples de requisição inválida.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>
+            Você distingue, com suas palavras, o que é o <strong>status HTTP</strong>
+            e o que é o <strong>body</strong> da resposta.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- PARTE 3 -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Bloco 3</span>
+        <h2>Quem decide a regra?</h2>
+      </div>
+      <p class="parte-intro">Meta: o controller fica magro; a lógica mora na service; nasce a classe <code>Produto</code>.</p>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">7</span>
+          <h3>Separar as responsabilidades</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Crie uma <code>SaudacaoService</code> marcada como serviço do Spring.
+            A montagem da mensagem sai do controller e vai para lá.
+            O controller recebe a service pelo <strong>construtor</strong>
+            (evite injetar no campo).
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>
+            No controller sobra pouco: pegar o parâmetro e chamar a service.
+            A saudação continua respondendo no Postman.
+          </p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">8</span>
+          <h3>Recusar o que não faz sentido</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Na service, rejeite nomes vazios e nomes curtos demais
+            (menos de 3 caracteres). Use uma exceção de status HTTP
+            para devolver <strong>400</strong> nesses casos.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <ul>
+            <li><code>/saudacao/Ana</code> → resposta ok com a mensagem</li>
+            <li><code>/saudacao/Al</code> → status 400</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">9</span>
+          <h3>Desenhar o Produto</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Crie a classe <code>Produto</code> com estes 5 atributos:
+            <code>id</code> (Long), <code>nome</code> (String), <code>preco</code> (Double),
+            <code>categoria</code> (String) e <code>ativo</code> (boolean).
+            Por enquanto basta a classe existir - ainda sem lista.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O projeto compila e a classe representa um produto da API com os 5 campos.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- PARTE 4 -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Bloco 4</span>
+        <h2>CRUD de Produtos (verbos certos)</h2>
+      </div>
+      <p class="parte-intro">
+        Meta: criar, listar, buscar, atualizar e remover <strong>produtos</strong>,
+        guardando tudo numa <code>List</code> em memória, com
+        <code>POST</code>, <code>GET</code>, <code>PUT</code> e <code>DELETE</code>.
+      </p>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">10</span>
+          <h3>Ver a coleção</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Monte uma <code>ProdutoService</code> que guarda os itens em uma
+            <code>List</code>. Exponha <code>GET /produtos</code> devolvendo essa coleção.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>A resposta mostra <code>[]</code> (lista vazia) ou o JSON dos itens já existentes.</p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">11</span>
+          <h3>Entrar na lista</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Use <code>POST /produtos</code> com corpo JSON
+            (<code>nome</code>, <code>preco</code>, <code>categoria</code>).
+            O <code>id</code> a service gera; o <code>ativo</code> pode nascer como <code>true</code>.
+            No Postman: Body → raw → JSON.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>
+            Depois do <code>POST</code>, o <code>GET /produtos</code> mostra o novo item.
+            Exemplo:
+            <code>{"nome":"Cafe","preco":12.5,"categoria":"Bebida"}</code>
+          </p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">12</span>
+          <h3>Encontrar um</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Disponibilize <code>GET /produtos/{id}</code>.
+            Se o id não existir, a resposta deve ser <strong>404</strong>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <ul>
+            <li>id que existe → JSON daquele produto</li>
+            <li>id que não existe → 404</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">13</span>
+          <h3>Mudar o que já está lá</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Use <code>PUT /produtos/{id}</code> com o JSON dos novos valores no corpo
+            (Postman: Body → raw → JSON). Id inexistente → <strong>404</strong>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>
+            Ao listar de novo no Postman, os campos atualizados aparecem.
+            Exemplo:
+            <code>{"nome":"Cafe Premium","preco":15,"categoria":"Bebida"}</code>
+          </p>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-num">14</span>
+          <h3>Tirar da lista - CRUD fechado</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Use <code>DELETE /produtos/{id}</code>.
+            Pode responder sem corpo (204) ou com uma mensagem simples.
+            Id inexistente → <strong>404</strong>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O item some da List. Confira com o roteiro abaixo, sem reiniciar a IDE no meio.</p>
+        </div>
+        <div class="roteiro">
+          <h4>Roteiro final no Postman</h4>
+          <ol>
+            <li><code>POST /produtos</code> - adicionar 2 produtos (Body → raw → JSON)</li>
+            <li><code>GET /produtos</code> - listar</li>
+            <li><code>GET /produtos/{id}</code> - buscar um</li>
+            <li><code>PUT /produtos/{id}</code> - atualizar um (Body → raw → JSON)</li>
+            <li><code>DELETE /produtos/{id}</code> - remover um</li>
+            <li><code>GET /produtos</code> - listar de novo</li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- PARTE 5 -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Bloco 5</span>
+        <h2>Desafios além do CRUD</h2>
+      </div>
+      <p class="parte-intro">
+        Opcionais - só depois do CRUD completo. Use o que já sabe: percorrer a List,
+        validar e devolver status HTTP. Nada de banco nem Stream.
+      </p>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">15</span>
+          <h3>Quantos temos?</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/quantidade</code> devolve quantos produtos existem na lista.
+            Cuidado: rota literal antes de <code>/{id}</code>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O número bate com o tamanho da lista em <code>GET /produtos</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">16</span>
+          <h3>Procurar pelo nome</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/buscar?nome=Cafe</code> devolve produtos cujo nome
+            <em>contém</em> o texto (ignore maiúsculas/minúsculas).
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Aparecem itens como “Cafe” e “Cafe Premium”.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">17</span>
+          <h3>Nome único</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Ao adicionar, se o nome já existir, a API recusa com
+            <strong>409</strong> (ou 400) e mensagem clara.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Segunda tentativa com o mesmo nome → <code>Produto já cadastrado</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">18</span>
+          <h3>Inativar produto</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Endpoint que marca <code>ativo = false</code> (ex.:
+            <code>PUT /produtos/{id}/inativar</code>). Não remove da lista.
+            Id inexistente → 404. Já inativo → 400 com mensagem amigável.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O produto continua no <code>GET /produtos</code>, mas com <code>ativo: false</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">19</span>
+          <h3>Ativar produto</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            Caminho espelho do anterior:
+            <code>PUT /produtos/{id}/ativar</code> volta <code>ativo = true</code>.
+            Já ativo → 400.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Depois de ativar, o JSON mostra <code>ativo: true</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">20</span>
+          <h3>Vitrine: só produtos ativos</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/ativos</code> (ou <code>?ativo=true</code>)
+            devolve apenas produtos com <code>ativo = true</code>.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Produtos inativos não aparecem nessa listagem.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">21</span>
+          <h3>Contar por categoria</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/categoria/{categoria}/quantidade</code>
+            (ex.: <code>.../categoria/Bebida/quantidade</code>)
+            conta quantos produtos são daquela categoria.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Com 2 bebidas e 1 alimento cadastrados, Bebida devolve 2.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">22</span>
+          <h3>Listar por categoria</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/categoria/{categoria}</code> devolve a lista
+            dos produtos daquela categoria (compare sem se importar com maiúsculas).
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Só entram itens da categoria pedida; categoria sem produtos → lista vazia <code>[]</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">23</span>
+          <h3>Vender produto</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>POST /produtos/{id}/vender</code>: só vende se estiver <code>ativo</code>.
+            Ao vender, inative o produto (saiu da vitrine).
+            Inativo ou inexistente → erro com status adequado.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Resposta ok + produto com <code>ativo: false</code>. Nova venda do mesmo → 400.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">24</span>
+          <h3>Comprar (repor na vitrine)</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>POST /produtos/{id}/comprar</code>: reativa um produto que estava inativo
+            (voltou ao estoque/vitrine). Se já estiver ativo → 400.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Produto volta com <code>ativo: true</code> e aparece de novo em <code>/produtos/ativos</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">25</span>
+          <h3>Promoção: desconto no preço</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>PUT /produtos/{id}/promocao?percentual=10</code>
+            reduz o preço em X%. Percentual inválido (≤ 0 ou ≥ 100) → 400.
+            Só produtos ativos entram em promoção.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Produto de 100 com 10% fica 90. Inativo → 400.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">26</span>
+          <h3>O mais caro da casa</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/mais-caro</code> devolve o produto com maior preço
+            (entre os ativos, se quiser deixar mais interessante). Lista vazia → 404.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>O JSON do produto com o maior <code>preco</code>.</p>
+        </div>
+      </article>
+
+      <article class="ex desafio">
+        <div class="ex-head">
+          <span class="ex-num">27</span>
+          <h3>Faixa de preço</h3>
+        </div>
+        <div class="bloco coordenadas">
+          <h4>Coordenadas</h4>
+          <p>
+            <code>GET /produtos/faixa?min=10&amp;max=50</code> lista produtos
+            com preço entre min e max (inclusive). Se min &gt; max → 400.
+          </p>
+        </div>
+        <div class="bloco resultado">
+          <h4>Resultado esperado</h4>
+          <p>Só entram produtos nessa faixa; fora dela não aparecem.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Checklist -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Você</span>
+        <h2>Checklist - consigo…</h2>
+      </div>
+      <ul class="checklist">
+        <li><span class="box" aria-hidden="true"></span> Criar e subir um projeto Spring Boot com Spring Web</li>
+        <li><span class="box" aria-hidden="true"></span> Expor um <code>@RestController</code> e testar no Postman</li>
+        <li><span class="box" aria-hidden="true"></span> Ler dados de caminho e de query</li>
+        <li><span class="box" aria-hidden="true"></span> Devolver resposta com status consciente (<code>ResponseEntity</code>)</li>
+        <li><span class="box" aria-hidden="true"></span> Deixar a regra na <code>@Service</code>, injetada pelo construtor</li>
+        <li><span class="box" aria-hidden="true"></span> Validar entrada e responder 400 / 404 quando fizer sentido</li>
+        <li><span class="box" aria-hidden="true"></span> Completar o CRUD de produtos em List com GET, POST, PUT e DELETE no Postman</li>
+        <li><span class="box" aria-hidden="true"></span> Usar <code>categoria</code> e <code>ativo</code> em pelo menos um desafio</li>
+      </ul>
+    </section>
+
+    <!-- Mapa de teste -->
+    <section class="parte">
+      <div class="parte-label">
+        <span class="parte-num">Atalho</span>
+        <h2>Mapa de teste no Postman</h2>
+      </div>
+      <p class="parte-intro">
+        Base URL: <code>http://localhost:8080</code>.
+        Em POST e PUT: Body → raw → JSON. É um mapa de teste, não a solução.
+      </p>
+      <ul class="url-list">
+        <li>POST &nbsp;/produtos &nbsp;→ {"nome":"Cafe","preco":12.5,"categoria":"Bebida"}</li>
+        <li>POST &nbsp;/produtos &nbsp;→ {"nome":"Pao","preco":8.0,"categoria":"Alimento"}</li>
+        <li>GET &nbsp;&nbsp;/produtos</li>
+        <li>GET &nbsp;&nbsp;/produtos/1</li>
+        <li>PUT &nbsp;&nbsp;/produtos/1 &nbsp;→ {"nome":"Cafe Premium","preco":15,"categoria":"Bebida"}</li>
+        <li>PUT &nbsp;&nbsp;/produtos/1/inativar</li>
+        <li>PUT &nbsp;&nbsp;/produtos/1/ativar</li>
+        <li>GET &nbsp;&nbsp;/produtos/ativos</li>
+        <li>GET &nbsp;&nbsp;/produtos/categoria/Bebida</li>
+        <li>GET &nbsp;&nbsp;/produtos/categoria/Bebida/quantidade</li>
+        <li>POST &nbsp;/produtos/1/vender</li>
+        <li>POST &nbsp;/produtos/1/comprar</li>
+        <li>PUT &nbsp;&nbsp;/produtos/1/promocao?percentual=10</li>
+        <li>GET &nbsp;&nbsp;/produtos/mais-caro</li>
+        <li>GET &nbsp;&nbsp;/produtos/faixa?min=5&amp;max=20</li>
+        <li>DELETE /produtos/2</li>
+      </ul>
+    </section>
+
+    <section class="callout professor">
+      <h2>Lembrete rápido de verbos (Postman)</h2>
+      <p>
+        <code>GET</code> = ler · <code>POST</code> = criar ·
+        <code>PUT</code> = substituir/atualizar · <code>DELETE</code> = remover.
+        No Postman: escolha o método, a URL, o body (quando houver) e confira
+        status + body na área de Response.
+      </p>
+    </section>
+
+    <footer class="doc-footer">
+      <span>Spring Boot · API de Produtos · List · Postman</span>
+      <span>Passos 1–27</span>
+    </footer>
+  </div>
+</body>
+</html>
